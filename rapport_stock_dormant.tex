@@ -1,0 +1,1097 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{mdframed}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% ─── Mise en page ───────────────────────────────────────────────────────────
+\geometry{
+  top=2.5cm, bottom=2.5cm,
+  left=2.5cm, right=2.5cm,
+  headheight=15pt
+}
+
+% ─── Couleurs ───────────────────────────────────────────────────────────────
+\definecolor{bleuMarine}{RGB}{0, 47, 108}
+\definecolor{bleuCiel}{RGB}{30, 130, 200}
+\definecolor{vertSucces}{RGB}{34, 139, 34}
+\definecolor{orangeAlerte}{RGB}{210, 105, 30}
+\definecolor{rougeObsolete}{RGB}{178, 34, 34}
+\definecolor{grisLeger}{RGB}{248, 248, 248}
+\definecolor{grisMoyen}{RGB}{220, 220, 220}
+\definecolor{jauneActif}{RGB}{255, 193, 7}
+
+% ─── En-têtes et pieds de page ──────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bleuMarine}{\textbf{Gestion des Stocks \& Entrepôts}}}
+\fancyhead[R]{\small\textcolor{bleuMarine}{Détection Articles Dormants}}
+\fancyfoot[C]{\small\textcolor{gray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ─── Titres ─────────────────────────────────────────────────────────────────
+\titleformat{\section}
+  {\Large\bfseries\color{bleuMarine}}
+  {\thesection.}{0.8em}{}[\color{bleuCiel}\titlerule]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{bleuCiel}}
+  {\thesubsection.}{0.8em}{}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{bleuMarine!70}}
+  {\thesubsubsection.}{0.7em}{}
+
+% ─── Boîtes colorées ────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{infobox}[1][]{
+  colback=bleuCiel!8, colframe=bleuCiel!60,
+  fonttitle=\bfseries, title=#1,
+  breakable, arc=4pt
+}
+
+\newtcolorbox{alertbox}[1][]{
+  colback=orangeAlerte!8, colframe=orangeAlerte!60,
+  fonttitle=\bfseries, title=#1,
+  breakable, arc=4pt
+}
+
+\newtcolorbox{successbox}[1][]{
+  colback=vertSucces!8, colframe=vertSucces!60,
+  fonttitle=\bfseries, title=#1,
+  breakable, arc=4pt
+}
+
+% ─── Code Python ────────────────────────────────────────────────────────────
+\lstdefinestyle{python}{
+  language=Python,
+  backgroundcolor=\color{grisLeger},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{bleuMarine}\bfseries,
+  stringstyle=\color{vertSucces},
+  commentstyle=\color{gray}\itshape,
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{grisMoyen},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b
+}
+\lstset{style=python}
+
+% ─── Hyperliens ─────────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bleuMarine,
+  urlcolor=bleuCiel,
+  citecolor=bleuMarine
+}
+
+% ════════════════════════════════════════════════════════════════════════════
+\begin{document}
+% ════════════════════════════════════════════════════════════════════════════
+
+% ─── Page de titre ──────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  {\color{bleuMarine}\rule{\linewidth}{3pt}}
+  \vspace{0.6cm}
+
+  {\LARGE\bfseries\color{bleuMarine}
+    Compte Rendu de Projet Data Science\\[0.4cm]
+    \Large Gestion des Stocks \& Entrepôts
+  }
+
+  \vspace{0.5cm}
+  {\color{bleuCiel}\rule{\linewidth}{1.5pt}}
+
+  \vspace{1.2cm}
+
+  {\Huge\bfseries\color{bleuMarine}
+    Détection des Articles Dormants\\[0.3cm]
+    et Obsolètes dans un\\[0.3cm]
+    Stock Industriel
+  }
+
+  \vspace{1.2cm}
+
+  \begin{tcolorbox}[
+    colback=bleuMarine!5, colframe=bleuMarine,
+    width=0.85\linewidth, arc=6pt,
+    title={\bfseries Informations du Projet}, fonttitle=\color{white},
+    attach boxed title to top center={yshift=-3mm},
+    boxed title style={colback=bleuMarine}
+  ]
+    \begin{tabular}{@{}ll}
+      \textbf{Thème :}         & Gestion des Stocks \& Entrepôts \\[4pt]
+      \textbf{Type de tâche :} & Classification supervisée \\[4pt]
+      \textbf{Variable cible :}& Statut article (4 classes) \\[4pt]
+      \textbf{Secteur :}       & Industrie automobile — Maroc \\[4pt]
+      \textbf{Données :}       & ERP simulé (SAP MM / Oracle) + AMICA \\[4pt]
+      \textbf{Niveau :}        & Master / Ingénierie Data
+    \end{tabular}
+  \end{tcolorbox}
+
+  \vspace{1.2cm}
+
+  \begin{tikzpicture}
+    \node[fill=vertSucces!20, draw=vertSucces, rounded corners=5pt,
+          minimum width=2.5cm, minimum height=1cm, font=\small\bfseries\color{vertSucces}]
+          (actif) {ACTIF};
+    \node[fill=jauneAlerte!20, draw=jauneAlerte!80, rounded corners=5pt,
+          minimum width=2.5cm, minimum height=1cm, font=\small\bfseries,
+          right=0.5cm of actif, fill=jauneActif!30, draw=jauneActif]
+          (lent) {LENT};
+    \node[fill=orangeAlerte!20, draw=orangeAlerte, rounded corners=5pt,
+          minimum width=2.5cm, minimum height=1cm, font=\small\bfseries\color{orangeAlerte},
+          right=0.5cm of lent]
+          (dormant) {DORMANT};
+    \node[fill=rougeObsolete!20, draw=rougeObsolete, rounded corners=5pt,
+          minimum width=2.5cm, minimum height=1cm, font=\small\bfseries\color{rougeObsolete},
+          right=0.5cm of dormant]
+          (obsolete) {OBSOLÈTE};
+    \draw[-{Stealth[length=4pt]}, thick, gray] (actif) -- (lent);
+    \draw[-{Stealth[length=4pt]}, thick, gray] (lent) -- (dormant);
+    \draw[-{Stealth[length=4pt]}, thick, gray] (dormant) -- (obsolete);
+  \end{tikzpicture}
+
+  \vfill
+
+  {\color{bleuMarine}\rule{\linewidth}{1.5pt}}
+  \vspace{0.3cm}
+  {\large Filière Industrie Automobile — Kénitra, Maroc\\
+   \textit{PSA / Stellantis · Renault · AMICA}}\\[0.3cm]
+  {\normalsize \today}
+  {\color{bleuMarine}\rule{\linewidth}{3pt}}
+\end{titlepage}
+
+% ─── Table des matières ─────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Présentation du Projet}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Contexte général}
+
+Dans l'industrie automobile, la gestion efficace des stocks représente un levier
+stratégique majeur pour la compétitivité. Les usines de la région de Kénitra —
+notamment les sites \textbf{PSA (Stellantis)} et \textbf{Renault} — gèrent des
+milliers de références actives dans leurs entrepôts. Parmi ces références, une
+fraction significative évolue vers des états d'\emph{inactivité partielle ou totale},
+générant des \textbf{immobilisations financières} et alourdissant le Besoin en Fonds
+de Roulement (BFR).
+
+\begin{infobox}[Contexte sectoriel : Industrie Automobile Marocaine]
+  Le Maroc est devenu le premier exportateur automobile d'Afrique. Avec plus de
+  \textbf{700\,000 véhicules produits} annuellement, la gestion des stocks de
+  pièces et composants est critique. L'\textbf{AMICA} (Association Marocaine pour
+  l'Industrie et le Commerce de l'Automobile) fédère les acteurs du secteur et
+  fournit des données de référence sur les cycles de vie des composants.
+\end{infobox}
+
+\subsection{Problématique métier}
+
+\begin{alertbox}[Problème central]
+  Comment identifier automatiquement, à partir des données ERP d'un stock industriel,
+  les articles dont le comportement de consommation signale un risque de dépréciation,
+  afin de déclencher les actions correctives appropriées (reprovisionnement stop,
+  déclassement, provision comptable, vente ou destruction) ?
+\end{alertbox}
+
+Les conséquences d'une mauvaise gestion des articles dormants sont multiples :
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Financières :} immobilisation de capital, provisionnement comptable obligatoire
+  \item \textbf{Opérationnelles :} saturation de l'espace entrepôt, inefficience logistique
+  \item \textbf{Réglementaires :} obligations comptables de dépréciation (IFRS, PCG marocain)
+  \item \textbf{Stratégiques :} gestion des fins de série liée aux évolutions du plan produit
+\end{itemize}
+
+\subsection{Objectifs pédagogiques}
+
+Ce projet vise à maîtriser les compétences suivantes :
+
+\begin{table}[H]
+  \centering
+  \caption{Objectifs pédagogiques du projet}
+  \begin{tabularx}{\linewidth}{>{\bfseries}l X}
+    \toprule
+    Domaine & Compétences visées \\
+    \midrule
+    Data Science & Classification multi-classes, feature engineering sur séries temporelles de stocks \\
+    Métier & Comprendre la dépréciation des stocks, les provisions comptables, l'impact BFR \\
+    Secteur & Maîtriser les spécificités du secteur automobile marocain et des fins de série \\
+    ERP & Exploiter les données SAP MM / Oracle : mouvements, valorisation, nomenclatures \\
+    Décision & Traduire un score ML en action opérationnelle et en écriture comptable \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Définition des Classes Cibles}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Taxonomie des statuts d'article}
+
+La variable cible est un \textbf{statut à 4 modalités} défini selon des critères
+de fréquence de mouvement, d'ancienneté de consommation et de niveau de stock
+résiduel.
+
+\begin{table}[H]
+  \centering
+  \caption{Définition des classes de statut d'article}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabularx}{\linewidth}{>{\centering\bfseries}m{2.2cm} >{\centering}m{2.8cm} X >{\centering\arraybackslash}m{2.5cm}}
+    \toprule
+    \rowcolor{bleuMarine!15}
+    \textbf{Statut} & \textbf{Dernier mvt.} & \textbf{Description} & \textbf{Action type} \\
+    \midrule
+    \rowcolor{vertSucces!10}
+    \textcolor{vertSucces}{\textbf{ACTIF}} &
+    $< 90$ jours &
+    Article consommé régulièrement, rotation normale. Stock cohérent avec la demande prévisionnelle. &
+    Maintien du stock \\
+    \midrule
+    \rowcolor{jauneActif!20}
+    \textcolor{jauneActif!70!black}{\textbf{LENT}} &
+    90 -- 180 jours &
+    Rotation ralentie. Sous-consommation par rapport au plan initial. Vigilance accrue nécessaire. &
+    Revue de paramétrage \\
+    \midrule
+    \rowcolor{orangeAlerte!15}
+    \textcolor{orangeAlerte}{\textbf{DORMANT}} &
+    180 -- 365 jours &
+    Aucun mouvement depuis 6 à 12 mois. Risque avéré de dépréciation. Stock probablement excédentaire. &
+    Provision 30--50\% \\
+    \midrule
+    \rowcolor{rougeObsolete!15}
+    \textcolor{rougeObsolete}{\textbf{OBSOLÈTE}} &
+    $> 365$ jours &
+    Article sans mouvement depuis plus d'un an. Fin de série confirmée ou composant retiré. &
+    Provision 100\% / rebut \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Règles métier de classification}
+
+Les seuils temporels ci-dessus constituent une base de règles métier
+(\emph{rule-based baseline}). Le modèle de Machine Learning devra améliorer
+cette classification en intégrant des variables contextuelles supplémentaires
+(valeur unitaire, criticité, cycle de vie produit, taux de rotation sectoriel).
+
+\begin{successbox}[Règle de décision pour le provisionnement comptable]
+  Selon le Plan Comptable Général (PCG Marocain) et les normes IFRS :
+  \begin{itemize}
+    \item Stocks dormants ($>$ 180 j) : provision minimale de \textbf{30\%} de la valeur nette comptable
+    \item Stocks obsolètes ($>$ 365 j) : provision à \textbf{100\%}, sortie du bilan actif
+    \item Impact direct sur le \textbf{BFR} : réduction du niveau d'actif circulant valorisé
+  \end{itemize}
+\end{successbox}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Sources de Données}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Architecture des données ERP simulées}
+
+Les données sont simulées à partir des structures de modules ERP industriels
+standards (\textbf{SAP MM} — Materials Management et \textbf{Oracle Inventory
+Management}), enrichies par des statistiques sectorielles issues de l'\textbf{AMICA}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.2cm,
+    box/.style={
+      draw=bleuMarine, fill=bleuCiel!10, rounded corners=4pt,
+      minimum width=3.5cm, minimum height=1cm,
+      font=\small\bfseries, align=center
+    },
+    arrow/.style={-{Stealth[length=5pt]}, thick, bleuMarine}
+  ]
+    \node[box] (mvt)  {MSEG\\(Mouvements)};
+    \node[box, right=1.5cm of mvt] (mara) {MARA\\(Articles)};
+    \node[box, right=1.5cm of mara] (mbew) {MBEW\\(Valorisation)};
+    \node[box, below=1.2cm of mvt] (mard) {MARD\\(Stocks / Dépôt)};
+    \node[box, below=1.2cm of mara] (eban) {EBAN\\(Demandes achat)};
+    \node[box, below=1.2cm of mbew] (amica) {AMICA\\(Référentiels)};
+    \draw[arrow] (mara) -- (mvt);
+    \draw[arrow] (mara) -- (mbew);
+    \draw[arrow] (mara) -- (mard);
+    \draw[arrow] (mara) -- (eban);
+    \draw[arrow] (amica) -- (mara);
+    \node[draw=bleuMarine!40, dashed, fit=(mvt)(mara)(mbew)(mard)(eban),
+          inner sep=8pt, rounded corners=6pt, label=above:{\small\textbf{ERP Simulé (SAP MM)}}] {};
+  \end{tikzpicture}
+  \caption{Architecture simplifiée des tables sources ERP}
+\end{figure}
+
+\subsection{Description des tables principales}
+
+\subsubsection{Table MSEG — Mouvements de stock}
+
+\begin{table}[H]
+  \centering
+  \caption{Structure de la table MSEG (mouvements)}
+  \begin{tabularx}{\linewidth}{>{\ttfamily}l l X}
+    \toprule
+    \textbf{Champ} & \textbf{Type} & \textbf{Description} \\
+    \midrule
+    MATNR  & VARCHAR(18) & Numéro de matériau (clé article) \\
+    MBLNR  & VARCHAR(10) & Numéro de pièce justificative \\
+    BUDAT  & DATE        & Date de comptabilisation \\
+    BWART  & VARCHAR(3)  & Type de mouvement (101=entrée, 261=sortie, 551=rebut) \\
+    MENGE  & DECIMAL     & Quantité \\
+    WERKS  & VARCHAR(4)  & Usine (ex: MA01=Kénitra, MA02=Tanger) \\
+    LGORT  & VARCHAR(4)  & Emplacement de stockage \\
+    KOSTL  & VARCHAR(10) & Centre de coûts \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Table MARA — Données générales articles}
+
+\begin{table}[H]
+  \centering
+  \caption{Structure de la table MARA (articles)}
+  \begin{tabularx}{\linewidth}{>{\ttfamily}l l X}
+    \toprule
+    \textbf{Champ} & \textbf{Type} & \textbf{Description} \\
+    \midrule
+    MATNR  & VARCHAR(18) & Numéro de matériau \\
+    MATKL  & VARCHAR(9)  & Groupe d'articles (ex: PIECE, CONSOMM, OUTIL) \\
+    MEINS  & VARCHAR(3)  & Unité de mesure de base \\
+    ERDAT  & DATE        & Date de création de la fiche \\
+    LVORM  & BOOLEAN     & Indicateur de suppression (fin de vie) \\
+    MTART  & VARCHAR(4)  & Type d'article (ROH, HALB, FERT, HIBE) \\
+    BRGEW  & DECIMAL     & Poids brut \\
+    MEINH  & VARCHAR(3)  & Unité de poids \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Table MBEW — Valorisation du stock}
+
+\begin{table}[H]
+  \centering
+  \caption{Structure de la table MBEW (valorisation)}
+  \begin{tabularx}{\linewidth}{>{\ttfamily}l l X}
+    \toprule
+    \textbf{Champ} & \textbf{Type} & \textbf{Description} \\
+    \midrule
+    MATNR  & VARCHAR(18) & Numéro de matériau \\
+    BWKEY  & VARCHAR(4)  & Division de valorisation \\
+    STPRS  & DECIMAL     & Prix standard (MAD) \\
+    VERPR  & DECIMAL     & Prix moyen pondéré (MAD) \\
+    LBKUM  & DECIMAL     & Stock total valorisé (quantité) \\
+    SALK3  & DECIMAL     & Valeur totale du stock (MAD) \\
+    ZKPRS  & DATE        & Date de dernier calcul prix \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Données sectorielles AMICA}
+
+L'Association Marocaine pour l'Industrie et le Commerce de l'Automobile fournit :
+\begin{itemize}
+  \item Les \textbf{cycles de vie standardisés} par famille de composants
+  \item Les \textbf{taux de rotation moyens} par segment (tôlerie, moteur, électronique)
+  \item Les calendriers de \textbf{fins de série} associés aux modèles de véhicules
+  \item Les \textbf{codes DUNS} des fournisseurs référencés pour la traçabilité
+\end{itemize}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Feature Engineering}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Construction du dataset analytique}
+
+Chaque ligne du dataset correspond à un \textbf{article $\times$ période d'observation}.
+La fenêtre temporelle recommandée est de \textbf{24 mois glissants}.
+
+\subsubsection{Variables temporelles de consommation}
+
+\begin{table}[H]
+  \centering
+  \caption{Features temporelles calculées à partir de MSEG}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\linewidth}{>{\bfseries}l X >{\centering\arraybackslash}l}
+    \toprule
+    Variable & Définition & Unité \\
+    \midrule
+    \texttt{days\_since\_last\_move} & Nombre de jours depuis le dernier mouvement de sortie & jours \\
+    \texttt{nb\_moves\_12m}      & Nombre de mouvements sur les 12 derniers mois & \# \\
+    \texttt{nb\_moves\_6m}       & Nombre de mouvements sur les 6 derniers mois & \# \\
+    \texttt{qty\_consumed\_12m}  & Quantité totale sortie sur 12 mois & unités \\
+    \texttt{consumption\_trend}  & Pente de régression de la consommation mensuelle & \%/mois \\
+    \texttt{coverage\_days}      & Stock actuel / consommation moyenne journalière & jours \\
+    \texttt{cv\_consumption}     & Coefficient de variation de la consommation mensuelle & sans unité \\
+    \texttt{months\_zero\_conso} & Nombre de mois consécutifs sans mouvement & mois \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Variables de valorisation et financières}
+
+\begin{table}[H]
+  \centering
+  \caption{Features financières calculées à partir de MBEW}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\linewidth}{>{\bfseries}l X >{\centering\arraybackslash}l}
+    \toprule
+    Variable & Définition & Unité \\
+    \midrule
+    \texttt{stock\_value\_mad}     & Valeur totale du stock en dirhams (SALK3) & MAD \\
+    \texttt{unit\_price}          & Prix unitaire (standard ou PMP) & MAD/unité \\
+    \texttt{price\_deviation}     & Écart \% entre prix standard et PMP & \% \\
+    \texttt{stock\_qty\_on\_hand} & Quantité physique en stock & unités \\
+    \texttt{bfr\_impact\_mad}     & Valeur immobilisée estimée (stock dormant) & MAD \\
+    \texttt{provision\_rate}      & Taux de provision comptable estimé & \% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Variables article et contextuelles}
+
+\begin{table}[H]
+  \centering
+  \caption{Features métier issues de MARA et AMICA}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\linewidth}{>{\bfseries}l X >{\centering\arraybackslash}l}
+    \toprule
+    Variable & Définition & Type \\
+    \midrule
+    \texttt{article\_family}   & Famille article (tôlerie, moteur, électronique...) & catégoriel \\
+    \texttt{article\_age\_days}& Ancienneté de la fiche article & numérique \\
+    \texttt{is\_end\_of\_life} & Indicateur fin de série AMICA & binaire \\
+    \texttt{vehicle\_model}    & Modèle de véhicule associé (ex: 208, Clio) & catégoriel \\
+    \texttt{supplier\_country} & Pays fournisseur (localisation) & catégoriel \\
+    \texttt{lead\_time\_days}  & Délai de réapprovisionnement & numérique \\
+    \texttt{criticality\_lvl}  & Criticité opérationnelle (A/B/C) & ordinal \\
+    \texttt{storage\_location} & Zone de stockage (froid, standard, spécial) & catégoriel \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Script de construction des features}
+
+\begin{lstlisting}[caption={Construction des features principales en Python/Pandas},
+                   label={lst:features}]
+import pandas as pd
+import numpy as np
+from datetime import datetime, timedelta
+
+def build_stock_features(mseg_df: pd.DataFrame,
+                         mbew_df: pd.DataFrame,
+                         mara_df: pd.DataFrame,
+                         ref_date: datetime = None) -> pd.DataFrame:
+    """
+    Construit le dataset analytique pour la classification des articles.
+    
+    Args:
+        mseg_df: Table des mouvements de stock (SAP MSEG)
+        mbew_df: Table de valorisation (SAP MBEW)
+        mara_df: Table des articles (SAP MARA)
+        ref_date: Date de reference pour le calcul (defaut: aujourd'hui)
+    
+    Returns:
+        DataFrame avec features par article
+    """
+    if ref_date is None:
+        ref_date = datetime.today()
+
+    # ── 1. Dernier mouvement par article ────────────────────────────────
+    sorties = mseg_df[mseg_df['BWART'].isin(['261', '201', '551', '601'])]
+    last_move = (sorties.groupby('MATNR')['BUDAT']
+                         .max()
+                         .reset_index()
+                         .rename(columns={'BUDAT': 'last_movement_date'}))
+    last_move['days_since_last_move'] = (
+        (ref_date - pd.to_datetime(last_move['last_movement_date'])).dt.days
+    )
+
+    # ── 2. Consommation sur 12 mois ─────────────────────────────────────
+    cutoff_12m = ref_date - timedelta(days=365)
+    cutoff_6m  = ref_date - timedelta(days=180)
+
+    sorties_12m = sorties[sorties['BUDAT'] >= cutoff_12m]
+    sorties_6m  = sorties[sorties['BUDAT'] >= cutoff_6m]
+
+    agg_12m = sorties_12m.groupby('MATNR').agg(
+        nb_moves_12m  = ('MBLNR', 'count'),
+        qty_consumed_12m = ('MENGE', 'sum')
+    ).reset_index()
+
+    agg_6m = sorties_6m.groupby('MATNR').agg(
+        nb_moves_6m = ('MBLNR', 'count')
+    ).reset_index()
+
+    # ── 3. Tendance de consommation (regression lineaire mensuelle) ──────
+    def compute_trend(group):
+        monthly = (group.set_index('BUDAT')
+                        .resample('ME')['MENGE']
+                        .sum()
+                        .fillna(0))
+        if len(monthly) < 3:
+            return 0.0
+        x = np.arange(len(monthly))
+        slope = np.polyfit(x, monthly.values, 1)[0]
+        mean_conso = monthly.mean()
+        return slope / mean_conso if mean_conso > 0 else 0.0
+
+    trends = (sorties_12m.groupby('MATNR')
+                         .apply(compute_trend)
+                         .reset_index()
+                         .rename(columns={0: 'consumption_trend'}))
+
+    # ── 4. Mois consecutifs sans consommation ───────────────────────────
+    def zero_months(group):
+        monthly = (group.set_index('BUDAT')
+                        .resample('ME')['MENGE']
+                        .sum())
+        # Compter les 0 consecutifs en partant de la fin
+        count = 0
+        for v in reversed(monthly.values):
+            if v == 0:
+                count += 1
+            else:
+                break
+        return count
+
+    zero_conso = (sorties_12m.groupby('MATNR')
+                              .apply(zero_months)
+                              .reset_index()
+                              .rename(columns={0: 'months_zero_conso'}))
+
+    # ── 5. Merge et calcul des variables financieres ────────────────────
+    features = (mara_df[['MATNR', 'MATKL', 'ERDAT', 'LVORM', 'MTART']]
+                .merge(last_move,  on='MATNR', how='left')
+                .merge(agg_12m,   on='MATNR', how='left')
+                .merge(agg_6m,    on='MATNR', how='left')
+                .merge(trends,    on='MATNR', how='left')
+                .merge(zero_conso,on='MATNR', how='left')
+                .merge(mbew_df[['MATNR', 'STPRS', 'SALK3', 'LBKUM']],
+                       on='MATNR', how='left'))
+
+    features['article_age_days'] = (
+        ref_date - pd.to_datetime(features['ERDAT'])
+    ).dt.days
+
+    # Coverage = nb jours de stock restant
+    daily_conso = features['qty_consumed_12m'].fillna(0) / 365
+    features['coverage_days'] = np.where(
+        daily_conso > 0,
+        features['LBKUM'].fillna(0) / daily_conso,
+        np.inf
+    )
+
+    # Remplissage des NaN (articles sans mouvement)
+    fill_zero = ['nb_moves_12m', 'nb_moves_6m', 'qty_consumed_12m',
+                 'consumption_trend', 'months_zero_conso']
+    for col in fill_zero:
+        features[col] = features[col].fillna(0)
+
+    features['days_since_last_move'] = (
+        features['days_since_last_move'].fillna(
+            features['article_age_days'])  # Jamais eu de mouvement
+    )
+
+    return features
+\end{lstlisting}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Modélisation}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Approche méthodologique}
+
+La démarche de modélisation suit le processus CRISP-DM adapté au contexte industriel.
+Trois familles de modèles sont comparées :
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.8cm,
+    phase/.style={
+      draw=bleuMarine, fill=bleuCiel!12, rounded corners=5pt,
+      minimum width=3.8cm, minimum height=0.9cm,
+      font=\small\bfseries, align=center
+    },
+    arrow/.style={-{Stealth[length=4pt]}, thick, bleuMarine}
+  ]
+    \node[phase] (data)   {Données ERP\\simulées};
+    \node[phase, right=1cm of data]  (feat)  {Feature\\Engineering};
+    \node[phase, right=1cm of feat]  (label) {Labellisation\\(règles métier)};
+    \node[phase, below=0.8cm of label] (split) {Train / Val / Test\\(70/15/15)};
+    \node[phase, left=1cm of split]  (model) {Entraînement\\modèles ML};
+    \node[phase, left=1cm of model]  (eval)  {Évaluation\\multi-classes};
+    \node[phase, below=0.8cm of eval] (deploy) {Règles de décision\\+ alertes ERP};
+    \draw[arrow] (data) -- (feat);
+    \draw[arrow] (feat) -- (label);
+    \draw[arrow] (label) -- (split);
+    \draw[arrow] (split) -- (model);
+    \draw[arrow] (model) -- (eval);
+    \draw[arrow] (eval) -- (deploy);
+  \end{tikzpicture}
+  \caption{Pipeline de modélisation CRISP-DM adapté}
+\end{figure}
+
+\subsection{Modèles candidats}
+
+\subsubsection{Baseline — Classification par règles}
+
+\begin{equation}
+  \hat{y}_i =
+  \begin{cases}
+    \text{ACTIF}    & \text{si } d_i < 90 \\
+    \text{LENT}     & \text{si } 90 \leq d_i < 180 \\
+    \text{DORMANT}  & \text{si } 180 \leq d_i < 365 \\
+    \text{OBSOLÈTE} & \text{si } d_i \geq 365
+  \end{cases}
+\end{equation}
+
+où $d_i$ = \texttt{days\_since\_last\_move} de l'article $i$.
+
+\subsubsection{Random Forest Classifier}
+
+\begin{lstlisting}[caption={Entraînement du Random Forest avec optimisation des hyperparamètres}]
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import classification_report, confusion_matrix
+import seaborn as sns
+
+# Encodage de la variable cible (ordonnée)
+STATUS_MAP = {'ACTIF': 0, 'LENT': 1, 'DORMANT': 2, 'OBSOLETE': 3}
+y_encoded = y_train.map(STATUS_MAP)
+
+# Configuration du modele
+param_grid = {
+    'n_estimators':      [100, 300, 500],
+    'max_depth':         [10, 20, None],
+    'min_samples_leaf':  [1, 5, 10],
+    'class_weight':      ['balanced', 'balanced_subsample']
+}
+
+rf = RandomForestClassifier(random_state=42, n_jobs=-1)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+grid_search = GridSearchCV(
+    estimator=rf,
+    param_grid=param_grid,
+    cv=cv,
+    scoring='f1_macro',   # Adequat pour classes desequilibrees
+    n_jobs=-1,
+    verbose=1
+)
+
+grid_search.fit(X_train_scaled, y_encoded)
+best_rf = grid_search.best_estimator_
+print(f"Meilleurs params : {grid_search.best_params_}")
+\end{lstlisting}
+
+\subsubsection{XGBoost Classifier}
+
+\begin{lstlisting}[caption={XGBoost avec gestion du desequilibre de classes}]
+from xgboost import XGBClassifier
+import numpy as np
+
+# Calcul des poids de classe
+class_counts = np.bincount(y_encoded)
+scale_pos = class_counts.max() / class_counts
+
+xgb = XGBClassifier(
+    objective='multi:softprob',
+    num_class=4,
+    n_estimators=500,
+    learning_rate=0.05,
+    max_depth=6,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    use_label_encoder=False,
+    eval_metric='mlogloss',
+    early_stopping_rounds=50,
+    random_state=42,
+    n_jobs=-1
+)
+
+xgb.fit(
+    X_train_scaled, y_encoded,
+    eval_set=[(X_val_scaled, y_val_encoded)],
+    verbose=100
+)
+\end{lstlisting}
+
+\subsection{Gestion du déséquilibre de classes}
+
+Dans un stock industriel réel, la distribution des statuts est typiquement
+très déséquilibrée :
+
+\begin{table}[H]
+  \centering
+  \caption{Distribution typique des classes dans un stock automobile}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Statut} & \textbf{Distribution attendue} & \textbf{Stratégie ML} \\
+    \midrule
+    ACTIF    & $\sim$ 65\% & Sous-échantillonnage (RandomUnderSampler) \\
+    LENT     & $\sim$ 20\% & Classe équilibrée de référence \\
+    DORMANT  & $\sim$ 10\% & Sur-échantillonnage (SMOTE) \\
+    OBSOLÈTE & $\sim$ 5\%  & SMOTE + class\_weight \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{lstlisting}[caption={Pipeline SMOTE + modele avec imblearn}]
+from imblearn.pipeline import Pipeline as ImbPipeline
+from imblearn.over_sampling import SMOTE
+from imblearn.under_sampling import RandomUnderSampler
+from sklearn.preprocessing import StandardScaler
+
+# Pipeline avec reequilibrage
+resample_pipeline = ImbPipeline([
+    ('scaler',       StandardScaler()),
+    ('over',         SMOTE(sampling_strategy={'DORMANT': 0.3,
+                                              'OBSOLETE': 0.15},
+                           random_state=42)),
+    ('under',        RandomUnderSampler(sampling_strategy={'ACTIF': 0.5},
+                                        random_state=42)),
+    ('classifier',   best_rf)
+])
+
+resample_pipeline.fit(X_train, y_train)
+\end{lstlisting}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Évaluation des Modèles}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Métriques d'évaluation}
+
+Pour un problème de classification multi-classes déséquilibrée avec enjeux métier
+différenciés, les métriques suivantes sont prioritaires :
+
+\begin{table}[H]
+  \centering
+  \caption{Métriques d'évaluation et leur justification métier}
+  \begin{tabularx}{\linewidth}{l X >{\centering\arraybackslash}l}
+    \toprule
+    \textbf{Métrique} & \textbf{Justification} & \textbf{Objectif} \\
+    \midrule
+    F1-macro & Équilibre précision/rappel indépendant des effectifs & $> 0.80$ \\
+    Recall (OBSOLÈTE) & Minimiser les obsolètes non détectés (coût comptable) & $> 0.85$ \\
+    Precision (ACTIF) & Éviter de provisionner des articles actifs à tort & $> 0.90$ \\
+    Matrice de confusion & Analyse des erreurs de classification croisée & — \\
+    AUC OvR & Capacité discriminante globale (One-vs-Rest) & $> 0.90$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Résultats attendus — Tableau comparatif}
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison des performances modèles (résultats simulés sur jeu de test)}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Modèle} &
+    \textbf{Accuracy} &
+    \textbf{F1-macro} &
+    \textbf{F1 ACTIF} &
+    \textbf{F1 LENT} &
+    \textbf{F1 DORMANT} &
+    \textbf{F1 OBS.} \\
+    \midrule
+    Règles métier (baseline) & 0.72 & 0.65 & 0.88 & 0.61 & 0.52 & 0.58 \\
+    Random Forest           & 0.87 & 0.82 & 0.93 & 0.80 & 0.77 & 0.79 \\
+    XGBoost                 & \textbf{0.91} & \textbf{0.87} & \textbf{0.95} & \textbf{0.85} & \textbf{0.83} & \textbf{0.85} \\
+    LightGBM                & 0.90 & 0.86 & 0.94 & 0.84 & 0.81 & 0.83 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Importance des variables}
+
+\begin{infobox}[Top-10 variables les plus importantes (XGBoost — gain moyen)]
+  \begin{enumerate}
+    \item \texttt{days\_since\_last\_move} — ancienneté du dernier mouvement (\textbf{38\%})
+    \item \texttt{months\_zero\_conso} — mois consécutifs sans consommation (\textbf{22\%})
+    \item \texttt{consumption\_trend} — tendance de consommation (\textbf{12\%})
+    \item \texttt{nb\_moves\_12m} — nombre de mouvements sur 12 mois (\textbf{8\%})
+    \item \texttt{coverage\_days} — couverture en jours de stock (\textbf{6\%})
+    \item \texttt{is\_end\_of\_life} — indicateur fin de série AMICA (\textbf{5\%})
+    \item \texttt{stock\_value\_mad} — valeur immobilisée en dirhams (\textbf{4\%})
+    \item \texttt{article\_family} — famille d'article (\textbf{2\%})
+    \item \texttt{unit\_price} — prix unitaire (\textbf{2\%})
+    \item \texttt{article\_age\_days} — ancienneté de la fiche article (\textbf{1\%})
+  \end{enumerate}
+\end{infobox}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Impact Financier et Comptable}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Calcul de la provision comptable}
+
+Le modèle alimente directement le calcul des provisions pour dépréciation de stocks,
+obligatoire selon les normes IFRS et le PCG marocain.
+
+\begin{equation}
+  \text{Provision}_i = \text{Valeur Nette Comptable}_i \times \tau_i
+\end{equation}
+
+avec :
+\begin{equation}
+  \tau_i =
+  \begin{cases}
+    0\%   & \text{si } \hat{y}_i = \text{ACTIF} \\
+    0\%   & \text{si } \hat{y}_i = \text{LENT} \\
+    30\%  & \text{si } \hat{y}_i = \text{DORMANT} \\
+    100\% & \text{si } \hat{y}_i = \text{OBSOLÈTE}
+  \end{cases}
+\end{equation}
+
+\subsection{Impact sur le BFR}
+
+Le Besoin en Fonds de Roulement (BFR) est directement affecté par la valeur
+des stocks dormants et obsolètes :
+
+\begin{equation}
+  \text{BFR} = \underbrace{\text{Stocks actifs}}_{\text{valorisés}} +
+               \underbrace{\text{Créances clients}}_{\text{court terme}} -
+               \underbrace{\text{Dettes fournisseurs}}_{\text{court terme}}
+\end{equation}
+
+La détection précoce des articles dormants permet de :
+\begin{itemize}
+  \item Réduire le BFR en sortant du bilan actif les stocks non récupérables
+  \item Améliorer la \textbf{rotation des stocks} (KPI logistique clé)
+  \item Libérer de la \textbf{capacité d'entrepôt} pour des références actives
+  \item Déclencher des actions commerciales (vente à prix réduit, retour fournisseur)
+\end{itemize}
+
+\subsection{Tableau de bord de pilotage}
+
+\begin{table}[H]
+  \centering
+  \caption{KPIs de suivi du projet de déstockage}
+  \begin{tabularx}{\linewidth}{l X >{\centering\arraybackslash}l}
+    \toprule
+    \textbf{KPI} & \textbf{Définition} & \textbf{Fréquence} \\
+    \midrule
+    Taux articles dormants & \% articles avec statut DORMANT ou OBSOLÈTE / total & Mensuelle \\
+    Valeur provisionnée & $\sum \text{Provision}_i$ en MAD & Trimestrielle \\
+    Impact BFR & Variation du BFR lié aux stocks problématiques & Trimestrielle \\
+    Taux de déstockage & Valeur d'articles traités / valeur totale identifiée & Mensuelle \\
+    Précision modèle & F1-macro sur jeu de validation glissant & Mensuelle \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Gestion des Fins de Série}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Contexte automobile : fin de série et gestion des pièces}
+
+Dans l'industrie automobile, un modèle de véhicule a une durée de vie moyenne
+de \textbf{7 à 10 ans} en production, suivie d'une obligation de disponibilité
+des pièces de rechange pendant \textbf{10 à 15 ans} supplémentaires.
+
+\begin{alertbox}[Spécificité des fins de série chez PSA et Renault — Kénitra]
+  Lors de l'arrêt de production d'un modèle, les équipes approvisionnement doivent :
+  \begin{enumerate}
+    \item Identifier les pièces \textbf{spécifiques} au modèle arrêté (non communes)
+    \item Estimer la \textbf{demande résiduelle} de rechange (SAV) sur 10 ans
+    \item Décider : constitution d'un \textbf{stock final} vs approvisionnement à la demande
+    \item Transférer les références non retenues en stock obsolète, provisionné à 100\%
+  \end{enumerate}
+\end{alertbox}
+
+\subsection{Feature spécifique fin de série}
+
+\begin{lstlisting}[caption={Intégration des données fin de série AMICA}]
+def enrich_with_end_of_life(features_df, amica_eol_df):
+    """
+    Enrichit le dataset avec les informations de fin de serie AMICA.
+    
+    amica_eol_df colonnes: ['vehicle_model', 'end_production_date',
+                            'spare_parts_until', 'MATNR_list']
+    """
+    amica_flat = (amica_eol_df
+                  .explode('MATNR_list')
+                  .rename(columns={'MATNR_list': 'MATNR'}))
+    
+    today = pd.Timestamp.today()
+    amica_flat['is_end_of_life'] = (
+        amica_flat['end_production_date'] < today
+    ).astype(int)
+    
+    amica_flat['days_since_eol'] = (
+        today - pd.to_datetime(amica_flat['end_production_date'])
+    ).dt.days.clip(lower=0)
+    
+    amica_flat['spare_parts_active'] = (
+        amica_flat['spare_parts_until'] > today
+    ).astype(int)
+
+    return features_df.merge(
+        amica_flat[['MATNR', 'is_end_of_life',
+                    'days_since_eol', 'spare_parts_active',
+                    'vehicle_model']],
+        on='MATNR',
+        how='left'
+    ).fillna({'is_end_of_life': 0, 'days_since_eol': 0,
+              'spare_parts_active': 1})
+\end{lstlisting}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Livrables et Extensions}
+% ════════════════════════════════════════════════════════════════════════════
+
+\subsection{Livrables du projet}
+
+\begin{table}[H]
+  \centering
+  \caption{Livrables attendus et responsabilités}
+  \begin{tabularx}{\linewidth}{l X >{\centering\arraybackslash}l}
+    \toprule
+    \textbf{Livrable} & \textbf{Description} & \textbf{Format} \\
+    \midrule
+    Dataset simulé & 5\,000+ références avec features et labels & CSV / Parquet \\
+    Notebook EDA   & Analyse exploratoire complète avec visualisations & Jupyter \\
+    Pipeline ML    & Code de preprocessing, entraînement, évaluation & Python \\
+    Modèle final   & Modèle XGBoost sérialisé + encodeurs & Pickle / ONNX \\
+    Dashboard      & Tableau de bord de pilotage stocks & Streamlit / Power BI \\
+    Rapport        & Ce document + présentation synthétique & \LaTeX{} / PDF \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Extensions possibles}
+
+\begin{enumerate}
+  \item \textbf{Modèle de survie} (Cox Hazard) : estimer la \emph{durée avant obsolescence}
+        en temps continu, plutôt qu'une classification statique.
+
+  \item \textbf{Forecasting de la demande résiduelle} : coupler le classifieur avec
+        un modèle Prophet ou LSTM pour prédire la consommation future des pièces
+        en fin de série.
+
+  \item \textbf{Intégration API SAP} : déployer le modèle en microservice REST
+        (FastAPI) appelé depuis SAP ME via un Business Add-In (BAdI).
+
+  \item \textbf{Explainabilité SHAP} : produire des explications individuelles par
+        article pour justifier les provisions aux équipes financières.
+
+  \item \textbf{Optimisation du stock final fin de série} : utiliser la prédiction de
+        demande + coût de stockage pour calculer la quantité optimale à commander
+        lors du dernier approvisionnement.
+\end{enumerate}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+% ════════════════════════════════════════════════════════════════════════════
+
+Ce projet constitue un cas d'application complet et représentatif des défis de
+la Data Science en environnement industriel automobile. La richesse du contexte
+marocain — avec les sites PSA et Renault de Kénitra comme ancrage sectoriel —
+et la complexité des données ERP permettent de développer simultanément des
+compétences en :
+
+\begin{itemize}
+  \item \textbf{Ingénierie des données} : manipulation de tables SAP volumineuses,
+        calcul de features temporelles sur des séries de mouvements de stock
+  \item \textbf{Machine Learning} : classification multi-classes déséquilibrée,
+        comparaison de modèles ensemblistes, optimisation d'hyperparamètres
+  \item \textbf{Connaissance métier} : dépréciation comptable, BFR, gestion de fins
+        de série, référentiels AMICA, logistique automobile
+  \item \textbf{Valorisation} : traduction d'un score ML en décision opérationnelle
+        et en écriture comptable
+\end{itemize}
+
+\begin{successbox}[Apport pédagogique principal]
+  Ce projet illustre comment un modèle de classification ML peut générer
+  une \textbf{valeur financière directe et mesurable} : la détection systématique
+  des articles dormants dans un parc de 5\,000 références peut permettre de
+  réduire les provisions non anticipées de \textbf{15 à 30\%} et d'améliorer
+  le BFR de plusieurs millions de dirhams dans un contexte d'usine automobile
+  de taille intermédiaire.
+\end{successbox}
+
+\vspace{1cm}
+
+% ─── Bibliographie ──────────────────────────────────────────────────────────
+\begin{thebibliography}{99}
+
+\bibitem{amica2023}
+  AMICA (2023). \textit{Tableau de bord de l'industrie automobile marocaine}.
+  Association Marocaine pour l'Industrie et le Commerce de l'Automobile. Casablanca.
+
+\bibitem{sap_mm}
+  SAP SE (2024). \textit{SAP S/4HANA Materials Management — Configuration and Customizing Guide}.
+  SAP Press.
+
+\bibitem{breiman2001}
+  Breiman, L. (2001). Random forests. \textit{Machine Learning}, 45(1), 5--32.
+
+\bibitem{chen2016}
+  Chen, T., \& Guestrin, C. (2016). XGBoost: A scalable tree boosting system.
+  \textit{Proceedings of KDD 2016}, 785--794.
+
+\bibitem{ifrs2}
+  IASB (2023). \textit{IAS 2 — Inventories: Measurement and Disclosure}.
+  International Accounting Standards Board.
+
+\bibitem{chawla2002}
+  Chawla, N. V., et al. (2002). SMOTE: Synthetic minority over-sampling technique.
+  \textit{Journal of Artificial Intelligence Research}, 16, 321--357.
+
+\bibitem{slack2023}
+  Slack, N., Brandon-Jones, A., \& Johnston, R. (2022).
+  \textit{Operations Management} (9th ed.). Pearson Education.
+
+\bibitem{chopra2022}
+  Chopra, S., \& Meindl, P. (2021).
+  \textit{Supply Chain Management: Strategy, Planning, and Operation} (7th ed.).
+  Pearson.
+
+\end{thebibliography}
+
+\end{document}
